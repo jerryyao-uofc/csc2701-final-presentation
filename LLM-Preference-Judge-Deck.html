@@ -61,6 +61,8 @@
   .slide.solutions .card:first-child p { color: #e4dfd6; }
   .slide.solutions .card:last-child { background: #efe8dc; color: #141414; border-top-color: #2c3a4a; }
   .slide.solutions .card:last-child p { color: #2a2a2a; }
+  .slide.result .fit { flex: 1; min-height: 0; }
+  .slide.result img { width: 100%; height: 100%; object-fit: contain; }
   .slide.seq .fit { background: transparent; }
   .slide.seq .fit svg.diagram { width: 100%; height: 100%; max-width: 100%; max-height: 100%; }
   .title-slide { justify-content: center; gap: 2.5rem; }
@@ -444,6 +446,15 @@
     </div>
   </section>
 
+  <section class="slide frame result">
+    <p class="kicker">Evaluation</p>
+    <h2>Held-out Arena results</h2>
+    <p class="lead">On 5,834 held-out pairs, the newer judge reaches a log loss of 0.9108, below the earlier model’s 1.0965, and it predicts ties instead of never calling one.</p>
+    <div class="fit">
+      <img src="diagrams/image.webp" alt="Held-out Arena preference evaluation on 5,834 matched examples">
+    </div>
+  </section>
+
   <section class="slide challenges">
     <p class="kicker">Implementation</p>
     <h2>Two challenges we faced, and how we handled them.</h2>
@@ -507,8 +518,9 @@
     "05 — Overall architecture",
     "06 — Live-compare inference sequence",
     "07 — Training and monitoring",
-    "08 — Two implementation problems",
-    "09 — Future Work Directions"
+    "08 — Held-out Arena results",
+    "09 — Two implementation problems",
+    "10 — Future Work Directions"
   ];
   const slides = [...document.querySelectorAll(".slide")];
   const dots = document.getElementById("dots");
