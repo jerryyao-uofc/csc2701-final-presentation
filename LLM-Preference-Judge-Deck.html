@@ -159,7 +159,6 @@
   }
   .steps li:last-child { background: var(--green-deep); color: var(--paper); border-top-color: var(--green); }
   .steps span + span { margin-top: 0.4rem; }
-  .journey-note { background: var(--sand); padding: 0.6em 0.8em; font-size: var(--small); }
   .slide.results.active { gap: calc(var(--gap) * 0.75); }
   .metrics { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: var(--gap); }
   .metric { padding: 0.6em 0.8em; background: white; font-size: var(--diagram-label); }
@@ -207,11 +206,12 @@
   .demo-grid .registry { background: var(--sand); color: var(--ink); }
   .demo-grid .offline { background: var(--green); color: var(--ink); }
   .demo-grid a:hover { background: var(--green-deep); color: var(--paper); }
+  .demo-grid a[target="_blank"] strong::after { content: " ↗" / ""; }
+  .demo-grid .offline strong::after { content: " →" / ""; }
   .demo-grid strong { font-size: clamp(20px, 2vw, 36px); line-height: 1.12; letter-spacing: -0.025em; }
-  .demo-grid span, .demo-agenda, .button { font-size: var(--small); }
-  .demo-agenda { font-size: var(--diagram-label); margin: 0; padding: 0; list-style: none; }
-  .demo-agenda li { display: grid; grid-template-columns: 4em 1fr; gap: 0.5em; padding: 0.37em 0; border-top: 1px solid var(--line); }
-  .demo-agenda time { color: var(--green-deep); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .demo-grid span, .button { font-size: var(--small); }
+  .demo-matchup { display: grid; gap: 0.5rem; margin-top: 0.7rem; }
+  .demo-matchup p { color: var(--green-deep); font-size: var(--body); font-weight: 650; }
   .takeaway {
     padding: 0.65em 0.85em;
     background: var(--green-deep);
@@ -340,19 +340,19 @@
     </header>
     <div class="grid3 spread">
       <article class="card slate">
-        <h3>Predict preference</h3>
-        <p>Bring two answers or generate them live. The local judge scores the pair.</p>
+        <h3>Preference prediction</h3>
+        <p>The local judge scores submitted or live-generated answer pairs.</p>
       </article>
       <article class="card">
-        <h3>Collect blind votes</h3>
-        <p>People consent and vote before seeing which models wrote the answers.</p>
+        <h3>Blind human feedback</h3>
+        <p>Participants consent and vote before the model identities are revealed.</p>
       </article>
       <article class="card sand">
-        <h3>Manage the judge</h3>
-        <p>Compare runs, trace the served model to its training bundle and monitor live behavior.</p>
+        <h3>Model lifecycle</h3>
+        <p>Training runs, model versions and live monitoring connect each deployment to its training bundle.</p>
       </article>
     </div>
-    <p class="note">We evaluate agreement with recorded human votes. Factual correctness is outside this task.</p>
+    <p class="note">Evaluation measures agreement with recorded human votes.</p>
   </section>
 
   <section class="slide compact" id="architecture" data-label="Architecture">
@@ -363,13 +363,13 @@
     <div class="spread">
       <ol class="pipeline" aria-label="Model lifecycle in execution order">
         <li><strong>Arena dataset</strong><span>Versioned splits and fingerprints</span></li>
-        <li><strong>Train</strong><span>Qwen3-4B, LoRA and 3-way head</span></li>
-        <li><strong>Evaluate</strong><span>Select on validation, measure on held-out test</span></li>
-        <li><strong>Track &amp; register</strong><span>MLflow runs, bundles and aliases</span></li>
-        <li class="champion"><strong>Deploy</strong><span>FastAPI loads the selected bundle, e.g. @champion</span></li>
-        <li><strong>Monitor</strong><span>Log inference metrics and compare with a reference</span></li>
+        <li><strong>Training</strong><span>Qwen3-4B, LoRA and 3-way head</span></li>
+        <li><strong>Evaluation</strong><span>Validation selection and held-out testing</span></li>
+        <li><strong>Registry</strong><span>MLflow runs, bundles and aliases</span></li>
+        <li class="champion"><strong>Deployment</strong><span>FastAPI serves a registered model bundle</span></li>
+        <li><strong>Monitoring</strong><span>Inference metrics and drift relative to a reference</span></li>
       </ol>
-      <p class="feedback-path"><strong>Future training input</strong> &nbsp; Blind human votes → consented, versioned export → human review → future training dataset</p>
+      <p class="feedback-path"><strong>Future training data</strong> &nbsp; Consented blind votes → versioned export → human review</p>
     </div>
     <div class="serving-inset">
       <article class="card sand">
@@ -387,7 +387,7 @@
   <section class="slide compact" id="training" data-label="Training">
     <header class="slide-header">
       <p class="kicker">Dataset and training</p>
-      <h2>Train the adapters and the three-class head</h2>
+      <h2>LoRA fine-tuning for three-way preference</h2>
     </header>
     <div class="cols spread">
       <article class="card sage">
@@ -397,12 +397,12 @@
           <div><dt>5,796</dt><dd>Validation</dd></div>
           <div><dt>5,834</dt><dd>Test</dd></div>
         </dl>
-        <p>Keep related prompts in one split. Fingerprint the dataset to reproduce the run.</p>
+        <p>Related prompts stay in the same split. Dataset fingerprints identify the exact inputs to each run.</p>
       </article>
       <article class="card">
         <h3>Qwen3-4B</h3>
-        <p>Freeze the backbone. Train LoRA adapters and a zero-initialized head for A, B and tie.</p>
-        <p>Select the checkpoint by validation log loss and fit calibration on validation. Keep the adapter unmerged.</p>
+        <p>A frozen backbone with trainable LoRA adapters and a zero-initialized head for A, B and tie.</p>
+        <p>Checkpoint selection and calibration use the validation set. The adapter remains unmerged.</p>
       </article>
     </div>
     <p class="takeaway"><strong>Multiclass log loss</strong> rewards probability assigned to the human label. Lower is better.</p>
@@ -414,13 +414,12 @@
       <h2>From near-uniform predictions to a stronger preference signal</h2>
     </header>
     <ol class="steps spread">
-      <li><strong>Observe</strong><span>The deployed v3 judge stayed near one-third per class and never picked tie on the held-out set.</span></li>
-      <li><strong>Reproduce</strong><span>B2 used rank 64, α 128 (scale 2.0). Hidden states became nearly identical by step 25.</span><span>Validation log loss was <b>1.0990</b>.</span></li>
-      <li><strong>Try a new recipe</strong><span>B4 kept rank 64, reduced α to 16 (scale 0.25) and raised the learning rate.</span><span>With 4,800 training rows, validation loss fell to <b>0.9768</b>.</span></li>
-      <li><strong>Retrain</strong><span>One epoch on all 45,847 Arena training rows. Select checkpoint 2,800 by validation loss.</span><span>Reported full-validation loss: <b>0.9096</b>.</span></li>
+      <li><strong>Deployed v3</strong><span>Probabilities stayed near one-third per class. The judge never picked tie on the held-out set.</span></li>
+      <li><strong>Collapse reproduced</strong><span>B2 used rank 64, α 128 (scale 2.0). Hidden states became nearly identical by step 25.</span><span>Validation log loss was <b>1.0990</b>.</span></li>
+      <li><strong>Lower LoRA scaling</strong><span>B4 kept rank 64, reduced α to 16 (scale 0.25) and raised the learning rate.</span><span>Validation log loss fell to <b>0.9768</b>.</span></li>
+      <li><strong>Full-epoch retraining</strong><span>One epoch on 45,847 Arena pairs. Validation loss favored checkpoint 2,800.</span><span>Reported full-validation log loss was <b>0.9096</b>.</span></li>
     </ol>
-    <p class="note">B2 and B4 used the same 4,800 training rows and 1,024 validation pairs with A/B-swap averaging. The diagnosis applies to this setup, where several settings changed.</p>
-    <p class="journey-note"><strong>Next gate</strong> &nbsp; Compare both bundles on the held-out test. Use MLflow to trace the selected bundle and the rollback target.</p>
+    <p class="note">B2 and B4 shared 4,800 training pairs and 1,024 validation pairs. Both used A/B-swap averaging. Several settings varied across experiments.</p>
   </section>
 
   <section class="slide compact results" id="results" data-label="Held-out results">
@@ -472,28 +471,25 @@
 
   <section class="slide compact" id="demo" data-label="Live demo">
     <header class="slide-header">
-      <p class="kicker">Live demo · 2:30</p>
-      <h2>Compare, vote, then trace the model</h2>
+      <p class="kicker">Live demo</p>
+      <h2>Which explanation works better?</h2>
       <p class="lead">Why doesn’t Python’s GIL prevent all race conditions?</p>
+      <div class="demo-matchup">
+        <p>GPT-6.2 Sol vs. Claude Opus 5.5</p>
+        <div class="outcomes"><span>Prefer A</span><span>Prefer B</span><span>Tie</span></div>
+      </div>
     </header>
-    <div class="demo-grid">
+    <div class="demo-grid spread">
       <a id="app-launch" href="#offline-demo" target="_blank" rel="noopener noreferrer" hidden>
-        <strong>Open judge and voting</strong><span data-link-status></span>
+        <strong>Judge and voting</strong><span>A/B/tie probabilities and blind votes</span>
       </a>
-      <div id="app-unavailable" class="unavailable"><strong>Judge and voting</strong><span>Use the authenticated tab or open the offline comparison.</span></div>
+      <div id="app-unavailable" class="unavailable"><strong>Judge and voting</strong><span>A/B/tie probabilities and blind votes</span></div>
       <a id="mlflow-launch" class="registry" href="#offline-demo" target="_blank" rel="noopener noreferrer" hidden>
-        <strong>Open MLflow registry</strong><span data-link-status></span>
+        <strong>MLflow registry</strong><span>Versioned bundles and active model aliases</span>
       </a>
-      <div id="mlflow-unavailable" class="unavailable registry"><strong>MLflow registry</strong><span>Use the authenticated registry tab if available.</span></div>
-      <a class="offline" href="#offline-demo"><strong>Open offline comparison</strong><span>Audience vote with a prepared pair</span></a>
+      <div id="mlflow-unavailable" class="unavailable registry"><strong>MLflow registry</strong><span>Versioned bundles and active model aliases</span></div>
+      <a class="offline" href="#offline-demo"><strong>Sample comparison</strong><span>Two answers and an audience vote</span></a>
     </div>
-    <ol class="demo-agenda spread">
-      <li><time datetime="PT0S">0:00</time><span>Show the prepared GPT-6.2 Sol and Claude Opus 5.5 answers. Ask for A, B or tie.</span></li>
-      <li><time datetime="PT45S">0:45</time><span>Reveal the judge’s three probabilities and interpret them.</span></li>
-      <li><time datetime="PT1M15S">1:15</time><span>Cast a test-marked blind vote on a separate pair. Reveal model identities and explain consented export.</span></li>
-      <li><time datetime="PT2M">2:00</time><span>Show monitoring and verify the active bundle, alias and previous version in MLflow.</span></li>
-    </ol>
-    <p class="note">Remote links require access-code sessions and expire. <a class="appendix-link" href="#challenges">Continue to limitations →</a></p>
   </section>
 
   <section class="slide compact" id="challenges" data-label="Challenges">
@@ -507,8 +503,8 @@
         <p>A process lock keeps training and serving from competing for the 16 GB GPU. Blind voting can run while the judge is busy.</p>
       </article>
       <article class="card">
-        <h3>Order changes scores</h3>
-        <p>Score A/B and B/A, swap the second pass’s A and B probabilities back, then average. This makes scoring symmetric under swapping.</p>
+        <h3>A/B order affects scores</h3>
+        <p>Swap averaging scores both orders, aligns the probabilities to the original order, and averages them for a symmetric result.</p>
       </article>
       <article class="card sage">
         <h3>Drift is a warning</h3>
@@ -521,21 +517,21 @@
   <section class="slide compact" id="closing" data-label="Conclusion">
     <header class="slide-header">
       <p class="kicker">Conclusion and next steps</p>
-      <h2>We found the failure, retrained the judge and verified the gain</h2>
+      <h2>The retrained judge better predicts Arena votes</h2>
     </header>
     <p class="takeaway"><strong>16.9% lower held-out log loss.</strong> The local platform tracks the model, monitors serving and collects consented blind votes.</p>
     <div class="grid3 spread">
       <article class="card sand">
-        <h3>Learn from new votes</h3>
-        <p>Review and version genuine votes for a future retraining run. Promotion stays with an operator.</p>
+        <h3>Human-reviewed retraining</h3>
+        <p>Consented votes can inform future training. An operator decides when to promote a new version.</p>
       </article>
       <article class="card sand">
-        <h3>Test under shift</h3>
-        <p>Measure log loss and tie recall by model family, language and context length.</p>
+        <h3>Robustness under shift</h3>
+        <p>Log loss and tie recall by model family, language and context length could reveal where the judge struggles.</p>
       </article>
       <article class="card sand">
-        <h3>Serve more efficiently</h3>
-        <p>Test a smaller student of the 4B judge and measure the quality and latency trade-off.</p>
+        <h3>A smaller judge</h3>
+        <p>Distilling the 4B judge could reduce inference cost. Held-out log loss and latency would quantify the trade-off.</p>
       </article>
     </div>
     <p class="note"><a class="appendix-link" href="#request-path">Open Q&amp;A appendix →</a></p>
@@ -568,23 +564,23 @@
         </g>
         <g text-anchor="middle" font-size="16" fill="#334155">
           <text x="190" y="62">Prompt + two model IDs</text>
-          <text x="410" y="97">Validate, then request A &amp; B</text>
+          <text x="410" y="97">Two generation requests</text>
           <text x="410" y="126">Replies or provider failures</text>
-          <text x="525" y="246">Both replies arrived + scoring enabled → score the pair</text>
+          <text x="525" y="246">Two successful replies → local inference if enabled</text>
           <text x="525" y="282">P(A), P(B), P(tie)</text>
-          <text x="625" y="318">Record derived inference telemetry</text>
+          <text x="625" y="318">Derived inference telemetry</text>
           <text x="190" y="370">Replies + optional score</text>
         </g>
         <rect x="92" y="149" width="530" height="72" rx="8" fill="#efe8dc" stroke="#9d8e75" stroke-dasharray="5 4"/>
         <g font-size="16" fill="#141414">
-          <text x="110" y="174" font-weight="650">If either generation fails, skip the judge</text>
-          <text x="110" y="199">One fails → return the available reply. Both fail → return an error.</text>
+          <text x="110" y="174" font-weight="650">Scoring requires two successful replies</text>
+          <text x="110" y="199">One failure → partial result. Two failures → request error.</text>
         </g>
         <rect x="774" y="202" width="246" height="94" rx="8" fill="#e4efe6" stroke="#647b68"/>
         <g font-size="15" fill="#1f3d2b">
           <text x="787" y="226" font-weight="650">Optional swap averaging</text>
-          <text x="787" y="248">Score both orders locally,</text>
-          <text x="787" y="268">align and average probabilities.</text>
+          <text x="787" y="248">Both orders scored locally.</text>
+          <text x="787" y="268">Mean of aligned probabilities</text>
           <text x="787" y="286">Zero extra OpenRouter calls.</text>
         </g>
       </svg>
@@ -623,7 +619,7 @@
         <h3>Registry and rollback</h3>
         <ul class="details">
           <li>MLflow tracks run metrics, configuration, code revision, dataset fingerprint and bundle versions.</li>
-          <li>The Nov. 29 deck identified bundle <code>7cf4c979aa74</code> as serving under <code>@champion</code> and <code>@demo</code>. Confirm the active aliases and numeric version in MLflow before presenting.</li>
+          <li>Serving aliases such as <code>@champion</code> and <code>@demo</code> point to versioned model bundles.</li>
           <li>Rollback selects a previously registered bundle under operator control. Drift can prompt review. A readiness check does not launch retraining.</li>
         </ul>
       </article>
@@ -664,9 +660,9 @@
       <button class="button" type="button" data-vote="A" aria-pressed="false">Prefer A</button>
       <button class="button" type="button" data-vote="B" aria-pressed="false">Prefer B</button>
       <button class="button" type="button" data-vote="Tie" aria-pressed="false">Tie</button>
-      <p class="note" id="offline-vote-status" role="status">Ask for a show of hands.</p>
+      <p class="note" id="offline-vote-status" role="status"></p>
     </div>
-    <p class="note">Hand-written examples for discussion. This slide shows the audience’s choice and has no judge output or data collection. <a class="appendix-link" href="#demo">Return to demo ←</a></p>
+    <p class="note">Hand-written examples for discussion. The vote stays on this slide. <a class="appendix-link" href="#demo">Return to demo ←</a></p>
   </section>
 </main>
 
@@ -764,8 +760,6 @@
     if (!allowed || url.username || url.password || url.search) continue;
     const link = document.getElementById(name + "-launch");
     link.href = url.href;
-    link.querySelector("[data-link-status]").textContent = local ? "Local workstation"
-      : name === "mlflow" ? "Temporary HTTPS · authenticated, read-only" : "Temporary HTTPS · authenticated";
     link.hidden = false;
     document.getElementById(name + "-unavailable").hidden = true;
   }
@@ -775,7 +769,7 @@
   for (const button of voteButtons) {
     button.addEventListener("click", () => {
       for (const option of voteButtons) option.setAttribute("aria-pressed", option === button);
-      voteStatus.textContent = "Audience choice: " + button.dataset.vote + ".";
+      voteStatus.textContent = "Audience vote · " + button.dataset.vote;
     });
   }
 </script>

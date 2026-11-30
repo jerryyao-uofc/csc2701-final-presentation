@@ -20,7 +20,7 @@ Arrows, Page Up/Down, Space and the footer dots navigate the main deck. End jump
 ## Before class
 
 - Keep a local copy of the deck and its `diagrams/` folder. It opens directly from disk and the offline vote needs no network.
-- Open and authenticate the application and the guarded, read-only MLflow viewer in separate tabs. Confirm the current bundle digest, MLflow version and `@champion` / `@demo` aliases on the host. Identify a prior eligible version for rollback. Show lineage during the demo without changing the active alias.
+- Open and authenticate the application and the guarded, read-only MLflow viewer in separate tabs. Remote links require access-code sessions and expire. Confirm the current bundle digest, MLflow version and `@champion` / `@demo` aliases on the host. Identify a prior eligible version for rollback. Show lineage during the demo without changing the active alias.
 - Optional launch tiles take the current endpoint URLs through `app` and `mlflow` query parameters. Use URL-encoded endpoint URLs and put `#demo` after the query. For a presentation browser on the Windows host, an example is `?app=http%3A%2F%2F127.0.0.1%3A8000%2F&mlflow=http%3A%2F%2F127.0.0.1%3A5000%2F#demo`. For remote use, substitute the current HTTPS URLs. Share credentials through the team’s private channel and enter access codes only at the service login screens.
 - Pre-generate the premium pair in live compare with A/B-swap averaging and **Hide local judge verdict until reveal** enabled. Prepare a manual-judge tab with the answers and hidden verdict, or save a clean, labeled local capture of the actual answers and probabilities. Prompt: “Explain why Python’s GIL does not prevent all race conditions. Include a short code example. Limit your entire response to 150 words, including code.”
 - Prepare a separate anonymous pair from the collection pool. Enable the test-vote marking for the demonstration and confirm consent before submitting. The two premium demo models are live-compare choices. Rehearsal votes are excluded from genuine exports. Have the monitoring tab ready on model provenance and latency or drift.
@@ -34,7 +34,7 @@ Arrows, Page Up/Down, Space and the footer dots navigate the main deck. End jump
 | 1:15–2:00 | On the separate blind pair, show consent, cast a test-marked vote and reveal identities. Explain that genuine consented votes can be exported separately for future human-reviewed training. |
 | 2:00–2:30 | Point to latency or sample-gated drift in monitoring, then to the active bundle, alias and previous version in MLflow. Return to the deck for limitations. |
 
-If generation stalls, use the prepared manual judge or a captured real result. If the workstation or tunnel is unavailable, open **Offline comparison**, ask for A/B/tie and click the room’s choice. It uses hand-written examples and displays only the selected audience vote. Use the original results figure and request diagram to explain the score, monitoring and lineage, and return to the main deck at 8:30.
+If generation stalls, use the prepared manual judge or a captured real result. If the workstation or tunnel is unavailable, open **Sample comparison**, ask for A/B/tie and click the room’s choice. It uses hand-written examples and displays only the selected audience vote. Use the original results figure and request diagram to explain the score, monitoring and lineage, and return to the main deck at 8:30.
 
 ## Evidence and wording
 
