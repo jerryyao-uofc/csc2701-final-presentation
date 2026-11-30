@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Overfit Happens · LLM Preference Judge</title>
+<link rel="icon" href="data:,">
 <style>
   :root {
     --paper: #f6f3ee;
@@ -12,168 +13,243 @@
     --line: #e4dfd6;
     --green: #d6f25c;
     --green-deep: #1f3d2b;
+    --green-light: #e4efe6;
+    --slate: #2c3a4a;
+    --sand: #efe8dc;
+    --gap: clamp(12px, 1.45vw, 28px);
+    --body: clamp(18px, 1.55vw, 29px);
+    --small: clamp(14px, 1.14vw, 21px);
+    --diagram-label: clamp(16px, 1.35vw, 25px);
+    --footer: 46px;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: #0e0e0e; color: var(--ink); font-family: "Söhne", "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Söhne", "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
+  }
   .deck { height: 100%; }
   .slide {
     display: none;
     height: 100%;
-    background: var(--paper);
-    padding: 5.5vh 4.5vw 8vh;
-    overflow: hidden;
+    padding: 4.5vh 4.5vw calc(var(--footer) + 3vh);
+    overflow: auto;
   }
-  .slide.active { display: flex; flex-direction: column; justify-content: space-between; }
-  .slide.frame { padding-top: 3.2vh; padding-bottom: 7vh; }
-  .slide.frame h2 { font-size: clamp(28px, 2.8vw, 48px); margin-bottom: 0.6rem; }
-  .slide .grid3, .slide .cols, .slide .metrics, .slide .links { margin-top: 0; }
-  .slide .grid3 { flex: 1; align-content: stretch; min-height: 0; }
-  .slide .card { display: flex; flex-direction: column; background: #fff; padding: 1.3rem 1.3rem 1.5rem; min-height: 0; height: 100%; }
-  .card .paper:first-of-type { margin-top: auto; padding-top: 1rem; }
-  .slide .card p { font-size: clamp(17px, 1.2vw, 23px); }
-  .metric { min-height: 9rem; display: flex; flex-direction: column; justify-content: flex-start; }
-  .demo-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-top: 1.2rem; }
-  .demo-grid a {
-    display: flex; flex-direction: column; justify-content: space-between;
-    background: #2c3a4a; color: #f6f3ee; text-decoration: none;
-    padding: 1.6rem 1.5rem; min-height: 0;
-  }
-  .demo-grid a + a { background: #efe8dc; color: #141414; }
-  .demo-grid a + a span { color: #5e5a55; }
-  .demo-grid a + a small { color: #1f3d2b; }
-  .demo-grid a:hover,
-  .demo-grid a + a:hover { background: #1f3d2b; color: #f6f3ee; }
-  .demo-grid a:hover span,
-  .demo-grid a + a:hover span { color: #d5d0c8; }
-  .demo-grid a:hover small,
-  .demo-grid a + a:hover small { color: #d6f25c; }
-  .demo-grid small { letter-spacing: 0.12em; text-transform: uppercase; font-size: 12px; color: #d6f25c; }
-  .demo-grid strong { font-size: clamp(28px, 3.2vw, 56px); font-weight: 560; letter-spacing: -0.03em; line-height: 1.05; }
-  .demo-grid span { font-size: clamp(14px, 1vw, 18px); color: #d5d0c8; word-break: break-all; }
-  .paper { display: block; margin-top: 0.55rem; color: #1d4ed8; font-size: clamp(14px, 1vw, 18px); }
-  .lead { margin: 0 0 0.7rem; max-width: none; font-size: clamp(18px, 1.4vw, 26px); line-height: 1.4; color: #2a2a2a; }
-  .slide.soft .card { background: #e4ded4; }
-  .slide.challenges .card:first-child { background: #24382e; color: #f6f3ee; border-top-color: #d6f25c; }
-  .slide.challenges .card:first-child p { color: #e4dfd6; }
-  .slide.challenges .card:last-child { background: #e4efe6; color: #141414; border-top-color: #24382e; }
-  .slide.challenges .card:last-child p { color: #243028; }
-  .slide.solutions .card:first-child { background: #2c3a4a; color: #f6f3ee; border-top-color: #d6f25c; }
-  .slide.solutions .card:first-child p { color: #e4dfd6; }
-  .slide.solutions .card:last-child { background: #efe8dc; color: #141414; border-top-color: #2c3a4a; }
-  .slide.solutions .card:last-child p { color: #2a2a2a; }
-  .slide.result .fit { flex: 1; min-height: 0; }
-  .slide.result img { width: 100%; height: 100%; object-fit: contain; }
-  .slide.seq .fit { background: transparent; }
-  .slide.seq .fit svg.diagram { width: 100%; height: 100%; max-width: 100%; max-height: 100%; }
-  .title-slide { justify-content: center; gap: 2.5rem; }
+  .slide.active { display: flex; flex-direction: column; gap: var(--gap); }
+  .slide-header { display: grid; gap: 0.45rem; }
   .kicker {
-    margin: 0 0 1.1rem;
+    margin: 0 0 0.25rem;
     font-size: clamp(12px, 0.9vw, 16px);
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--muted);
     font-weight: 600;
   }
-  h1 {
-    margin: 0;
-    font-size: clamp(48px, 6vw, 96px);
-    line-height: 0.98;
+  h1, h2, h3, p, figure { margin: 0; }
+  h1, h2 {
     font-weight: 560;
-    letter-spacing: -0.03em;
-  }
-  .problem h1 { font-size: clamp(40px, 4.6vw, 72px); }
-  h2 {
-    margin: 0 0 0.35rem;
-    font-size: clamp(36px, 4vw, 64px);
+    letter-spacing: -0.035em;
     line-height: 1.05;
-    font-weight: 560;
-    letter-spacing: -0.03em;
   }
-  .sub {
-    max-width: 58rem;
-    margin: 1.2rem 0 0;
-    font-size: clamp(20px, 1.55vw, 30px);
-    line-height: 1.45;
-    color: #2a2a2a;
-  }
-  .grid3 {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.2rem;
-    margin-top: 2.2rem;
-  }
+  h1 { font-size: clamp(48px, 6vw, 104px); }
+  h2 { font-size: clamp(34px, 4vw, 70px); }
+  h3 { font-size: clamp(20px, 1.75vw, 33px); line-height: 1.15; font-weight: 650; letter-spacing: -0.025em; }
+  p, li { line-height: 1.4; }
+  .lead { font-size: var(--body); color: #2a2a2a; }
+  .note, figcaption { color: var(--muted); font-size: var(--small); line-height: 1.35; }
+  .compact h2 { font-size: clamp(32px, 3.1vw, 58px); }
+  .title-slide { justify-content: space-between; }
+  .title-slide .lead { font-size: clamp(23px, 2.4vw, 46px); letter-spacing: -0.025em; }
+  .team-label { margin-bottom: 0.7rem; font-size: var(--small); letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+  .names { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 15rem)); gap: var(--gap); }
+  .names li { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; font-size: clamp(18px, 1.3vw, 24px); text-align: center; }
+  .names .role { font-size: clamp(13px, 0.95vw, 17px); letter-spacing: 0.04em; color: var(--muted); line-height: 1.3; }
+  .names img { width: clamp(76px, 8vw, 148px); height: clamp(76px, 8vw, 148px); border-radius: 50%; object-fit: cover; }
+  .problem h2 { font-size: clamp(40px, 4.85vw, 87px); max-width: 20ch; }
+  .grid3, .cols { display: grid; gap: var(--gap); }
+  .grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .slide > .spread { margin-top: auto; margin-bottom: auto; }
   .card {
-    border-top: 1px solid var(--ink);
-    padding-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    background: white;
+    border-top: 2px solid var(--ink);
+    padding: clamp(14px, 1.5vw, 28px);
   }
-  .num {
-    display: inline-block;
+  .card p { font-size: var(--body); }
+  .slate { background: var(--slate); color: var(--paper); border-top-color: var(--green); }
+  .dark { background: var(--green-deep); color: var(--paper); border-top-color: var(--green); }
+  .sand { background: var(--sand); }
+  .sage { background: var(--green-light); }
+  .outcomes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .outcomes span {
     background: var(--green);
     color: var(--ink);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    padding: 0.2rem 0.45rem;
-    margin-bottom: 0.8rem;
+    font-size: var(--small);
+    font-weight: 650;
+    padding: 0.18em 0.55em;
   }
-  .card h3 { margin: 0 0 0.45rem; font-size: clamp(22px, 1.6vw, 32px); font-weight: 600; letter-spacing: -0.02em; }
-  .card p, .prose p { margin: 0; color: #2c2c2c; font-size: clamp(17px, 1.15vw, 22px); line-height: 1.45; }
-  .split {
+  .pipeline {
     display: grid;
-    grid-template-columns: 1.35fr 0.85fr;
-    gap: 2.2rem;
-    align-items: start;
-    margin-top: 1.2rem;
-    min-height: 0;
-    flex: 1;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: clamp(14px, 1.75vw, 34px);
+    padding: 0;
+    margin: 0;
+    list-style: none;
   }
-  .split.even { grid-template-columns: 1fr 1fr; }
-  svg.diagram { width: 100%; height: 100%; display: block; }
-  .fit { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
-  .fit svg.diagram { max-width: 100%; max-height: 100%; }
-  ul.clean { margin: 0.4rem 0 0; padding: 0; list-style: none; }
-  ul.clean li {
-    padding: 0.55rem 0;
-    border-top: 1px solid var(--line);
-    font-size: clamp(16px, 1.1vw, 21px);
-    line-height: 1.4;
+  .pipeline li { position: relative; background: white; border-top: 2px solid var(--green-deep); padding: clamp(10px, 1.1vw, 21px); }
+  .pipeline li:not(:last-child)::after {
+    content: "→";
+    position: absolute;
+    left: 100%;
+    top: 33%;
+    width: clamp(14px, 1.75vw, 34px);
+    text-align: center;
+    color: var(--green-deep);
+    font-weight: 650;
   }
-  ul.clean strong { font-weight: 650; }
-  .demo {
-    flex: 1;
-    display: flex;
-    align-items: flex-end;
+  .pipeline strong, .steps strong { display: block; font-size: clamp(18px, 1.55vw, 29px); line-height: 1.15; margin-bottom: 0.4rem; }
+  .pipeline span, .steps span { display: block; font-size: var(--diagram-label); }
+  .pipeline .champion { background: var(--green-deep); color: var(--paper); border-top-color: var(--green); }
+  .feedback-path {
+    margin-top: calc(var(--gap) * 0.7);
+    padding: 0.55em 0.8em;
+    border: 2px dashed #647b68;
+    color: var(--green-deep);
+    font-size: var(--small);
   }
-  .team-label { margin: 0 0 0.35rem; font-size: 14px; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
-  .names { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(11rem, 15rem)); gap: clamp(1.5rem, 2.5vw, 3rem); justify-content: start; }
-  .names li { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; font-size: clamp(18px, 1.3vw, 24px); text-align: center; }
-  .names .role { display: block; margin-top: 0.15rem; font-size: clamp(13px, 0.95vw, 17px); letter-spacing: 0.04em; color: var(--muted); line-height: 1.3; }
-  .names img { width: clamp(96px, 8vw, 148px); height: clamp(96px, 8vw, 148px); border-radius: 50%; object-fit: cover; }
-  .links { margin-top: 1.6rem; display: grid; gap: 0.8rem; max-width: 52rem; }
-  .links a { color: var(--ink); font-size: 18px; word-break: break-all; }
-  .links small { display: block; color: var(--muted); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.2rem; }
-  .metrics {
+  .serving-inset { display: grid; grid-template-columns: 0.9fr 1.65fr; gap: var(--gap); }
+  .serving-inset p { font-size: var(--diagram-label); }
+  .split-numbers {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.8rem;
-    margin-top: 1.3rem;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 0.45rem 0;
   }
-  .metric {
+  .split-numbers div { padding: 0.2rem 0.65rem; border-left: 2px solid #70877a; }
+  .split-numbers dt { font-size: clamp(18px, 1.95vw, 36px); font-weight: 600; }
+  .split-numbers dd { margin: 0; font-size: var(--small); }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: diagnosis;
+  }
+  .steps li {
+    counter-increment: diagnosis;
+    border-top: 2px solid var(--green-deep);
     background: white;
-    border-radius: 2px;
-    padding: 0.85rem 0.9rem 1rem;
+    padding: clamp(11px, 1.15vw, 22px);
   }
-  .metric b { display: block; font-size: clamp(18px, 1.35vw, 26px); letter-spacing: -0.02em; margin-bottom: 0.25rem; }
-  .metric span { color: var(--muted); font-size: clamp(14px, 1.05vw, 19px); line-height: 1.35; }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; margin-top: 1.4rem; }
+  .steps li::before {
+    content: counter(diagnosis, decimal-leading-zero);
+    display: table;
+    padding: 0.12em 0.45em;
+    margin-bottom: 0.5rem;
+    background: var(--green);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 650;
+  }
+  .steps li:last-child { background: var(--green-deep); color: var(--paper); border-top-color: var(--green); }
+  .steps span + span { margin-top: 0.4rem; }
+  .journey-note { background: var(--sand); padding: 0.6em 0.8em; font-size: var(--small); }
+  .slide.results.active { gap: calc(var(--gap) * 0.75); }
+  .metrics { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: var(--gap); }
+  .metric { padding: 0.6em 0.8em; background: white; font-size: var(--diagram-label); }
+  .metric:first-child { background: var(--green-deep); color: var(--paper); }
+  .metric b { display: block; font-size: clamp(23px, 2.65vw, 48px); font-weight: 620; letter-spacing: -0.035em; white-space: nowrap; }
+  .metric:first-child span { color: var(--green); }
+  .results-grid { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: var(--gap); }
+  .results-grid figure { padding: clamp(10px, 1.1vw, 18px); background: white; }
+  .results-grid figcaption, .matrix caption { margin: 0 0 0.45rem; color: var(--ink); font-weight: 650; text-align: left; }
+  .chart {
+    --uniform: 91.55%;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.45em 0.55em;
+    align-items: center;
+    font-size: var(--small);
+    line-height: 1.15;
+  }
+  .plot { position: relative; background: var(--paper); }
+  .plot::after { content: ""; position: absolute; inset: 0 auto 0 var(--uniform); border-left: 2px dashed var(--ink); }
+  .bar-fill { display: block; width: var(--value); height: 1.85em; background: #79828f; }
+  .bar-fill.final { background: var(--green-deep); }
+  .axis { display: flex; justify-content: space-between; border-top: 1px solid var(--muted); padding-top: 0.3em; }
+  .uniform-key { margin-top: 0.6rem; font-size: var(--small); color: var(--muted); }
+  .uniform-key::before { content: ""; display: inline-block; width: 1em; border-top: 2px dashed var(--ink); margin-right: 0.4em; vertical-align: middle; }
+  .matrix { width: 100%; border-collapse: separate; border-spacing: 2px; text-align: center; font-size: var(--small); font-variant-numeric: tabular-nums; }
+  .matrix, .chart, .results-grid figcaption { font-size: clamp(17px, 1.45vw, 26px); }
+  .matrix td, .matrix th { padding: 0.26em 0.25em; }
+  .matrix td { background: #f3f6ee; }
+  .matrix .mid { background: #c9e5d0; }
+  .matrix .high { background: #28624d; color: white; }
+  .matrix .tie-hit { background: var(--green); font-weight: 700; }
+  .demo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+  .demo-grid a, .demo-grid .unavailable {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.55rem;
+    padding: clamp(12px, 1.4vw, 24px);
+    background: var(--slate);
+    color: var(--paper);
+  }
+  .demo-grid [hidden] { display: none; }
+  .demo-grid a, .button, .appendix-link { text-decoration: none; }
+  .demo-grid .registry { background: var(--sand); color: var(--ink); }
+  .demo-grid .offline { background: var(--green); color: var(--ink); }
+  .demo-grid a:hover { background: var(--green-deep); color: var(--paper); }
+  .demo-grid strong { font-size: clamp(20px, 2vw, 36px); line-height: 1.12; letter-spacing: -0.025em; }
+  .demo-grid span, .demo-agenda, .button { font-size: var(--small); }
+  .demo-agenda { font-size: var(--diagram-label); margin: 0; padding: 0; list-style: none; }
+  .demo-agenda li { display: grid; grid-template-columns: 4em 1fr; gap: 0.5em; padding: 0.37em 0; border-top: 1px solid var(--line); }
+  .demo-agenda time { color: var(--green-deep); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .takeaway {
+    padding: 0.65em 0.85em;
+    background: var(--green-deep);
+    color: var(--paper);
+    font-size: clamp(20px, 2vw, 36px);
+    font-weight: 600;
+  }
+  .takeaway strong { color: var(--green); }
+  .appendix-link { color: var(--green-deep); font-size: var(--small); font-weight: 650; }
+  .fit { display: flex; flex: 1; min-height: 0; justify-content: center; align-items: center; }
+  .fit img, .fit svg { width: 100%; height: 100%; object-fit: contain; }
+  .details { margin: 0; padding: 0; list-style: none; }
+  .details li { border-top: 1px solid var(--line); padding: 0.45em 0; font-size: var(--small); }
+  .source-links { display: flex; flex-wrap: wrap; gap: 0.35em 1.1em; }
+  .source-links a { color: var(--green-deep); font-weight: 650; }
+  .fallback .card p { font-size: clamp(15px, 1.2vw, 22px); }
+  pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: clamp(12px, 1.05vw, 19px)/1.3 Menlo, Consolas, monospace; }
+  .vote-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .button {
+    background: white;
+    border: 1px solid #647b68;
+    color: var(--green-deep);
+    padding: 0.42em 0.72em;
+    font: inherit;
+    cursor: pointer;
+  }
+  .button:hover, .button[aria-pressed="true"] { background: var(--green-deep); color: var(--paper); }
+  :focus-visible { outline: 3px solid #256c52; outline-offset: 3px; }
+  h1:focus, h2:focus { outline: none; }
   footer.bar {
     position: fixed;
-    left: 0; right: 0; bottom: 0;
-    height: 46px;
-    display: flex;
+    inset: auto 0 0;
+    min-height: var(--footer);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0.6rem;
     align-items: center;
-    justify-content: space-between;
-    padding: 0 5.2vw;
+    padding: 0 4.5vw;
     background: var(--paper);
     border-top: 1px solid var(--line);
     font-size: 12px;
@@ -181,28 +257,48 @@
     text-transform: uppercase;
     color: var(--muted);
   }
-  .dots { display: flex; gap: 7px; }
+  .dots, .footer-end { display: flex; gap: 0.25rem; align-items: center; }
+  .footer-end { justify-content: flex-end; gap: 0.7rem; white-space: nowrap; }
   .dots button {
-    width: 7px; height: 7px; border-radius: 50%;
-    border: 0; padding: 0; background: #d5d0c8; cursor: pointer;
+    border: 0;
+    padding: 0;
+    width: 20px;
+    height: 28px;
+    background: transparent;
+    cursor: pointer;
   }
-  .dots button.on { background: var(--ink); }
-  @media (max-width: 900px) {
-    .grid3, .split, .split.even, .cols, .metrics { grid-template-columns: 1fr; }
-    .slide { padding: 28px 22px 70px; }
+  .dots button::after { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #aaa398; }
+  .dots button.on::after { background: var(--ink); }
+  .footer-end a { color: var(--green-deep); text-underline-offset: 2px; }
+  @media (max-width: 850px) {
+    .slide { padding-inline: 5vw; }
+    .pipeline { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pipeline li:nth-child(3)::after { content: none; }
+    .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .results-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .results-grid figure:first-child { grid-column: 1 / -1; }
+    .fit img, .fit svg { height: auto; }
+  }
+  @media (max-width: 560px) {
+    .grid3, .cols, .serving-inset, .demo-grid, .metrics { grid-template-columns: 1fr; }
+    .names { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dots { display: none; }
+    footer.bar { grid-template-columns: 1fr auto; }
   }
   @media print {
-    .slide { display: flex !important; page-break-after: always; height: auto; min-height: 100vh; }
+    .slide { display: flex !important; flex-direction: column; gap: var(--gap); height: auto; min-height: 100vh; break-after: page; overflow: visible; }
     footer.bar { display: none; }
   }
 </style>
 </head>
 <body>
-<div class="deck" id="deck">
-
-  <section class="slide title-slide active">
-    <p class="kicker">CSC 2701 Final Presentation</p>
-    <h1>LLM Chatbot Response <br>Preference Judge<br>Fine-Tuning</h1>
+<main class="deck" id="deck">
+  <section class="slide title-slide active" id="welcome" data-label="Welcome">
+    <header class="slide-header">
+      <p class="kicker">CSC 2701 Final Presentation</p>
+      <h1>LLM Preference Judge</h1>
+      <p class="lead">An End-to-End MLOps Platform</p>
+    </header>
     <div class="team">
       <p class="team-label">Presented by Team Overfit Happens</p>
       <ul class="names">
@@ -212,337 +308,476 @@
         <li><img src="diagrams/profile%20pictures/jerry_yao.png" alt="Jerry Yao"><span>Jerry Yao</span><span class="role">Solutions architect</span></li>
       </ul>
     </div>
-    <p class="kicker">December 1st, 2026</p>
+    <p class="kicker">December 1, 2026</p>
+  </section>
+  <section class="slide problem" id="motivation" data-label="Motivation">
+    <header class="slide-header">
+      <p class="kicker">Problem and motivation</p>
+      <h2>Two answers to the same prompt. Which would you pick?</h2>
+    </header>
+    <div class="grid3 spread">
+      <article class="card">
+        <h3>People disagree</h3>
+        <p>One voter may value a concise answer while another wants more explanation. An individual vote is a noisy label.</p>
+      </article>
+      <article class="card">
+        <h3>Human review takes time</h3>
+        <p>Each vote requires someone to read both answers. That effort grows with every new model and prompt.</p>
+      </article>
+      <article class="card">
+        <h3>The mix keeps changing</h3>
+        <p>New models, languages and tasks can change the kinds of pairs a judge sees after deployment.</p>
+      </article>
+    </div>
   </section>
 
-  <section class="slide problem">
-    <p class="kicker">Problem and Motivation</p>
-    <h1>Knowing which<br>LLM-generated response<br>humans will prefer<br>is harder than you think...</h1>
+  <section class="slide" id="product" data-label="Product">
+    <header class="slide-header">
+      <p class="kicker">Product</p>
+      <h2>One prompt, two answers, three probabilities</h2>
+      <p class="lead">The judge estimates how people would vote on the pair.</p>
+      <div class="outcomes"><span>Prefer A</span><span>Prefer B</span><span>Tie</span></div>
+    </header>
+    <div class="grid3 spread">
+      <article class="card slate">
+        <h3>Predict preference</h3>
+        <p>Bring two answers or generate them live. The local judge scores the pair.</p>
+      </article>
+      <article class="card">
+        <h3>Collect blind votes</h3>
+        <p>People consent and vote before seeing which models wrote the answers.</p>
+      </article>
+      <article class="card sand">
+        <h3>Manage the judge</h3>
+        <p>Compare runs, trace the served model to its training bundle and monitor live behavior.</p>
+      </article>
+    </div>
+    <p class="note">We evaluate agreement with recorded human votes. Factual correctness is outside this task.</p>
+  </section>
+
+  <section class="slide compact" id="architecture" data-label="Architecture">
+    <header class="slide-header">
+      <p class="kicker">System design</p>
+      <h2>From versioned data to a monitored service</h2>
+    </header>
+    <div class="spread">
+      <ol class="pipeline" aria-label="Model lifecycle in execution order">
+        <li><strong>Arena dataset</strong><span>Versioned splits and fingerprints</span></li>
+        <li><strong>Train</strong><span>Qwen3-4B, LoRA and 3-way head</span></li>
+        <li><strong>Evaluate</strong><span>Select on validation, measure on held-out test</span></li>
+        <li><strong>Track &amp; register</strong><span>MLflow runs, bundles and aliases</span></li>
+        <li class="champion"><strong>Deploy</strong><span>FastAPI loads the selected bundle, e.g. @champion</span></li>
+        <li><strong>Monitor</strong><span>Log inference metrics and compare with a reference</span></li>
+      </ol>
+      <p class="feedback-path"><strong>Future training input</strong> &nbsp; Blind human votes → consented, versioned export → human review → future training dataset</p>
+    </div>
+    <div class="serving-inset">
+      <article class="card sand">
+        <h3>Remote browser</h3>
+        <p>Temporary Cloudflare HTTPS → access-code session → FastAPI. Optional read-only MLflow access.</p>
+      </article>
+      <article class="card sage">
+        <h3>Windows workstation</h3>
+        <p>FastAPI calls OpenRouter for live answers and scores pairs on the local RTX 4080 SUPER. Separate SQLite stores hold telemetry and consented votes.</p>
+        <p>Operators can select a saved version for rollback. Teammates can run a local instance independently.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="slide compact" id="training" data-label="Training">
+    <header class="slide-header">
+      <p class="kicker">Dataset and training</p>
+      <h2>Train the adapters and the three-class head</h2>
+    </header>
+    <div class="cols spread">
+      <article class="card sage">
+        <h3>Arena-55k · 57,477 comparisons</h3>
+        <dl class="split-numbers">
+          <div><dt>45,847</dt><dd>Train</dd></div>
+          <div><dt>5,796</dt><dd>Validation</dd></div>
+          <div><dt>5,834</dt><dd>Test</dd></div>
+        </dl>
+        <p>Keep related prompts in one split. Fingerprint the dataset to reproduce the run.</p>
+      </article>
+      <article class="card">
+        <h3>Qwen3-4B</h3>
+        <p>Freeze the backbone. Train LoRA adapters and a zero-initialized head for A, B and tie.</p>
+        <p>Select the checkpoint by validation log loss and fit calibration on validation. Keep the adapter unmerged.</p>
+      </article>
+    </div>
+    <p class="takeaway"><strong>Multiclass log loss</strong> rewards probability assigned to the human label. Lower is better.</p>
+  </section>
+
+  <section class="slide compact" id="improvement" data-label="Failure and recovery">
+    <header class="slide-header">
+      <p class="kicker">Diagnosis and retraining</p>
+      <h2>From near-uniform predictions to a stronger preference signal</h2>
+    </header>
+    <ol class="steps spread">
+      <li><strong>Observe</strong><span>The deployed v3 judge stayed near one-third per class and never picked tie on the held-out set.</span></li>
+      <li><strong>Reproduce</strong><span>B2 used rank 64, α 128 (scale 2.0). Hidden states became nearly identical by step 25.</span><span>Validation log loss was <b>1.0990</b>.</span></li>
+      <li><strong>Try a new recipe</strong><span>B4 kept rank 64, reduced α to 16 (scale 0.25) and raised the learning rate.</span><span>With 4,800 training rows, validation loss fell to <b>0.9768</b>.</span></li>
+      <li><strong>Retrain</strong><span>One epoch on all 45,847 Arena training rows. Select checkpoint 2,800 by validation loss.</span><span>Reported full-validation loss: <b>0.9096</b>.</span></li>
+    </ol>
+    <p class="note">B2 and B4 used the same 4,800 training rows and 1,024 validation pairs with A/B-swap averaging. The diagnosis applies to this setup, where several settings changed.</p>
+    <p class="journey-note"><strong>Next gate</strong> &nbsp; Compare both bundles on the held-out test. Use MLflow to trace the selected bundle and the rollback target.</p>
+  </section>
+
+  <section class="slide compact results" id="results" data-label="Held-out results">
+    <header class="slide-header">
+      <p class="kicker">Held-out Arena test</p>
+      <h2>16.9% lower log loss on the same test pairs</h2>
+      <p class="lead">5,834 matched comparisons · A/B-swap inference for both judges</p>
+    </header>
     <div class="metrics">
-      <div class="metric"><b>Subjective</b><span>On Chatbot Arena, two expert raters agreed only 79% of the time on GPT-4 versus GPT-3.5. About one comparison in five had no shared winner.</span></div>
-      <div class="metric"><b>Costly</b><span>Google spent about $150 million on Scale AI’s human-labeled data in 2024. One careful comparison still takes an expert 3 to 5 minutes.</span></div>
-      <div class="metric"><b>Hard to scale</b><span>LMArena has passed 3 million votes across 400 public models. A 2025 slice still needed 136,000 votes to cover 53 models.</span></div>
-      <div class="metric"><b>Constantly evloving</b><span>By April 2025 the arena had already run 300 pre-release tests. April to July 2025 alone added 140,000 new votes on a fresh set of models.</span></div>
+      <div class="metric"><b>1.0966 → 0.9108</b><span>Multiclass log loss · lower is better</span></div>
+      <div class="metric"><b>35.3% → 56.5%</b><span>Accuracy vs recorded votes</span></div>
+      <div class="metric"><b>0% → 37.9%</b><span>Recall on human-labeled ties</span></div>
     </div>
+    <div class="results-grid spread">
+      <figure>
+        <figcaption>Log loss in nats</figcaption>
+        <div class="chart" aria-hidden="true">
+          <span>Initial v3</span><div class="plot"><span class="bar-fill" style="--value: 91.3833%"></span></div>
+          <span>Phase 4</span><div class="plot"><span class="bar-fill final" style="--value: 75.9%"></span></div>
+          <span></span><div class="axis"><span>0</span><span>0.6</span><span>1.2</span></div>
+        </div>
+        <p class="uniform-key">Uniform baseline · 1.0986</p>
+      </figure>
+      <figure>
+        <table class="matrix">
+          <caption>Initial v3</caption>
+          <thead><tr><th scope="col">Vote</th><th scope="col">A</th><th scope="col">B</th><th scope="col">Tie</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">A</th><td class="high">74%</td><td class="mid">26%</td><td>0%</td></tr>
+            <tr><th scope="row">B</th><td class="high">72%</td><td class="mid">28%</td><td>0%</td></tr>
+            <tr><th scope="row">Tie</th><td class="high">70%</td><td class="mid">30%</td><td>0%</td></tr>
+          </tbody>
+        </table>
+      </figure>
+      <figure>
+        <table class="matrix">
+          <caption>Phase 4</caption>
+          <thead><tr><th scope="col">Vote</th><th scope="col">A</th><th scope="col">B</th><th scope="col">Tie</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">A</th><td class="high">64%</td><td class="mid">22%</td><td>14%</td></tr>
+            <tr><th scope="row">B</th><td class="mid">20%</td><td class="high">65%</td><td>14%</td></tr>
+            <tr><th scope="row">Tie</th><td class="mid">31%</td><td class="mid">31%</td><td class="tie-hit">38%</td></tr>
+          </tbody>
+        </table>
+      </figure>
+    </div>
+    <p class="note">Rows show human votes, columns show predictions. <a class="appendix-link" href="#evaluation-detail">Full evaluation figure and calibration →</a></p>
   </section>
 
-  <section class="slide solutions">
-    <p class="kicker">Product</p>
-    <h2>Our Solutions</h2>
-    <p class="lead">We built a platform you can use yourself. Give it one question and two answers from live models, and it tells you which answer a real person would prefer, for coding, reasoning, knowledge, and writing.</p>
-    <div class="grid3" style="grid-template-columns: 1fr 1fr">
-      <article class="card">
-        <span class="num">01</span>
-        <h3>Simulate a human preference</h3>
-        <p><strong>For AI researchers.</strong> Bring one prompt and two solutions, each written by a different LLM API. The judge mimics a real person and tells you which solution that person would prefer.</p>
-      </article>
-      <article class="card">
-        <span class="num">02</span>
-        <h3>Cast a blind vote</h3>
-        <p><strong>For curious users.</strong> Read two answers without being told which model wrote them, then add your own voice by picking the one you prefer. After you vote, the platform shows you which models they came from.</p>
-      </article>
-    </div>
-  </section>
-
-  <section class="slide">
-    <p class="kicker">Live Demo</p>
-    <h2>Product Demonstration</h2>
+  <section class="slide compact" id="demo" data-label="Live demo">
+    <header class="slide-header">
+      <p class="kicker">Live demo · 2:30</p>
+      <h2>Compare, vote, then trace the model</h2>
+      <p class="lead">Why doesn’t Python’s GIL prevent all race conditions?</p>
+    </header>
     <div class="demo-grid">
-      <a href="https://lives-effectively-selected-tamil.trycloudflare.com/" target="_blank" rel="noopener">
-        <small>Public demo</small>
-        <strong>Try Our User-Facing Product Live!</strong>
-        <span>https://lives-effectively-selected-tamil.trycloudflare.com/</span>
+      <a id="app-launch" href="#offline-demo" target="_blank" rel="noopener noreferrer" hidden>
+        <strong>Open judge and voting</strong><span data-link-status></span>
       </a>
-      <a href="https://confidence-alias-one-sample.trycloudflare.com/" target="_blank" rel="noopener">
-        <small>Internal Platform</small>
-        <strong>Internal Model Experimentation and Monitoring Platform</strong>
-        <span>https://confidence-alias-one-sample.trycloudflare.com/</span>
+      <div id="app-unavailable" class="unavailable"><strong>Judge and voting</strong><span>Use the authenticated tab or open the offline comparison.</span></div>
+      <a id="mlflow-launch" class="registry" href="#offline-demo" target="_blank" rel="noopener noreferrer" hidden>
+        <strong>Open MLflow registry</strong><span data-link-status></span>
       </a>
+      <div id="mlflow-unavailable" class="unavailable registry"><strong>MLflow registry</strong><span>Use the authenticated registry tab if available.</span></div>
+      <a class="offline" href="#offline-demo"><strong>Open offline comparison</strong><span>Audience vote with a prepared pair</span></a>
     </div>
+    <ol class="demo-agenda spread">
+      <li><time datetime="PT0S">0:00</time><span>Show the prepared GPT-6.2 Sol and Claude Opus 5.5 answers. Ask for A, B or tie.</span></li>
+      <li><time datetime="PT45S">0:45</time><span>Reveal the judge’s three probabilities and interpret them.</span></li>
+      <li><time datetime="PT1M15S">1:15</time><span>Cast a test-marked blind vote on a separate pair. Reveal model identities and explain consented export.</span></li>
+      <li><time datetime="PT2M">2:00</time><span>Show monitoring and verify the active bundle, alias and previous version in MLflow.</span></li>
+    </ol>
+    <p class="note">Remote links require access-code sessions and expire. <a class="appendix-link" href="#challenges">Continue to limitations →</a></p>
   </section>
 
-  <section class="slide frame">
-    <p class="kicker">System design</p>
-    <h2>Overall architecture</h2>
-    <p class="lead">A browser reaches one FastAPI gateway through the tunnel, and that gateway calls the local judge, the live model APIs, and the databases, while the saved model is loaded from the registry once when the server starts.</p>
-    <div class="fit">
-<svg class="diagram" viewBox="0 0 1280 640" role="img" aria-labelledby="archTitle archDesc">
-        <title id="archTitle">Architecture of the preference judge</title>
-        <desc id="archDesc">The browser reaches FastAPI through the Cloudflare tunnel. Each request from the gateway goes to one of four collaborators. Training registers a bundle. When the server process starts, it resolves the registry alias champion and loads that bundle into the local judge.</desc>
-        <defs>
-          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1d4ed8"/>
-          </marker>
-          <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/>
-          </marker>
-        </defs>
-        <rect x="16" y="196" width="150" height="64" rx="10" fill="#e8f0fe" stroke="#1d4ed8"/>
-        <text x="91" y="222" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="650" fill="#1c2430">Browser</text>
-        <text x="91" y="242" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#5c6b7a">three-tab web app</text>
-
-        <rect x="198" y="196" width="168" height="64" rx="10" fill="#fff7e6" stroke="#9a6700"/>
-        <text x="282" y="222" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="650" fill="#1c2430">Cloudflare tunnel</text>
-        <text x="282" y="242" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#5c6b7a">access code, HTTPS</text>
-
-        <rect x="400" y="136" width="188" height="296" rx="10" fill="#0f172a"/>
-        <text x="494" y="268" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="650" fill="#f8fafc">FastAPI gateway</text>
-        <text x="494" y="290" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#cbd5e1">prefjudge.serving</text>
-        <text x="494" y="308" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#cbd5e1">auth, limits, redaction</text>
-
-        <rect x="668" y="136" width="248" height="64" rx="10" fill="#ecfdf5" stroke="#0f766e"/>
-        <text x="792" y="162" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="650" fill="#1c2430">Local judge</text>
-        <text x="792" y="182" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#5c6b7a">CUDA · LoRA · 3-way head</text>
-
-        <rect x="668" y="216" width="248" height="64" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
-        <text x="792" y="242" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="650" fill="#1c2430">OpenRouter</text>
-        <text x="792" y="262" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#5c6b7a">allowlisted chat models</text>
-
-        <rect x="668" y="296" width="248" height="64" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
-        <text x="792" y="322" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="650" fill="#1c2430">Telemetry database</text>
-        <text x="792" y="342" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#5c6b7a">SQLite · numbers only</text>
-
-        <rect x="668" y="376" width="248" height="64" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
-        <text x="792" y="402" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="650" fill="#1c2430">Vote database</text>
-        <text x="792" y="422" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#5c6b7a">SQLite · consent required</text>
-
-        <rect x="16" y="520" width="250" height="88" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
-        <text x="141" y="554" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="650" fill="#1c2430">Training pipeline</text>
-        <text x="141" y="574" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#5c6b7a">prefjudge.train · Arena Parquet</text>
-        <text x="141" y="590" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#5c6b7a">writes a model bundle</text>
-
-        <rect x="310" y="520" width="278" height="88" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
-        <text x="449" y="554" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="650" fill="#1c2430">MLflow registry</text>
-        <text x="449" y="574" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#5c6b7a">run metrics and bundle versions</text>
-        <text x="449" y="590" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#5c6b7a">alias @champion · @demo</text>
-
-        <line x1="166" y1="228" x2="198" y2="228" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arrow)"/>
-        <line x1="366" y1="228" x2="400" y2="228" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arrow)"/>
-        <line x1="588" y1="168" x2="668" y2="168" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arrow)"/>
-        <line x1="588" y1="248" x2="668" y2="248" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arrow)"/>
-        <line x1="588" y1="328" x2="668" y2="328" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arrow)"/>
-        <line x1="588" y1="408" x2="668" y2="408" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arrow)"/>
-        <line x1="266" y1="564" x2="310" y2="564" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arrow)"/>
-        <path d="M588 564 H1040 V168 H916" fill="none" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arrowGreen)"/>
-        <text x="1052" y="330" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="650" fill="#0f766e">Open the saved</text>
-        <text x="1052" y="346" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="650" fill="#0f766e">model in GPU</text>
-        <text x="1052" y="362" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="650" fill="#0f766e">memory</text>
-        <rect x="16" y="16" width="292" height="78" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
-        <line x1="32" y1="42" x2="68" y2="42" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#arrow)"/>
-        <text x="80" y="46" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#1c2430">Live call, once per request</text>
-        <line x1="32" y1="70" x2="68" y2="70" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrowGreen)"/>
-        <text x="80" y="74" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#1c2430">Once, when the server process starts</text>
-      </svg>
+  <section class="slide compact" id="challenges" data-label="Challenges">
+    <header class="slide-header">
+      <p class="kicker">Challenges and limitations</p>
+      <h2>What can still go wrong?</h2>
+    </header>
+    <div class="grid3 spread">
+      <article class="card dark">
+        <h3>One GPU, two workloads</h3>
+        <p>A process lock keeps training and serving from competing for the 16 GB GPU. Blind voting can run while the judge is busy.</p>
+      </article>
+      <article class="card">
+        <h3>Order changes scores</h3>
+        <p>Score A/B and B/A, swap the second pass’s A and B probabilities back, then average. This makes scoring symmetric under swapping.</p>
+      </article>
+      <article class="card sage">
+        <h3>Drift is a warning</h3>
+        <p>Latency, confidence, class mix and input lengths are tracked without logging raw prompts or answers. Drift checks wait for at least 30 samples.</p>
+      </article>
     </div>
+    <p class="note">Fresh human labels are needed to measure quality on new model families, languages and long contexts.</p>
   </section>
 
-  <section class="slide frame seq">
-    <p class="kicker">Request path</p>
-    <h2>Live-compare inference sequence</h2>
-    <p class="lead">On a live comparison session, the same gateway checks the request, asks 2 model APIs for answers, scores those answers with the local judge, and keeps only lengths, latency, and probabilities.</p>
+  <section class="slide compact" id="closing" data-label="Conclusion">
+    <header class="slide-header">
+      <p class="kicker">Conclusion and next steps</p>
+      <h2>We found the failure, retrained the judge and verified the gain</h2>
+    </header>
+    <p class="takeaway"><strong>16.9% lower held-out log loss.</strong> The local platform tracks the model, monitors serving and collects consented blind votes.</p>
+    <div class="grid3 spread">
+      <article class="card sand">
+        <h3>Learn from new votes</h3>
+        <p>Review and version genuine votes for a future retraining run. Promotion stays with an operator.</p>
+      </article>
+      <article class="card sand">
+        <h3>Test under shift</h3>
+        <p>Measure log loss and tie recall by model family, language and context length.</p>
+      </article>
+      <article class="card sand">
+        <h3>Serve more efficiently</h3>
+        <p>Test a smaller student of the 4B judge and measure the quality and latency trade-off.</p>
+      </article>
+    </div>
+    <p class="note"><a class="appendix-link" href="#request-path">Open Q&amp;A appendix →</a></p>
+  </section>
+  <section class="slide compact" id="request-path" data-label="Request path" data-appendix>
+    <header class="slide-header">
+      <p class="kicker">Appendix · Request path</p>
+      <h2>How a live comparison is scored</h2>
+      <p class="lead">FastAPI needs two successful generations before it calls the local judge.</p>
+    </header>
     <div class="fit">
-<svg class="diagram" viewBox="0 0 1680 900" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="seqTitle seqDesc">
-        <title id="seqTitle">Sequence of a live comparison</title>
-        <desc id="seqDesc">The browser posts a prompt and two model ids. The gateway checks length, secrets, and the allowlist before calling OpenRouter twice. If both replies arrive, the local judge scores them, telemetry stores numbers only, and the browser receives the texts and probabilities with stored false.</desc>
+      <svg viewBox="0 0 1040 410" role="img" aria-labelledby="seqTitle seqDesc">
+        <title id="seqTitle">Live comparison sequence</title>
+        <desc id="seqDesc">The browser sends a prompt and two model IDs to FastAPI. After validation, OpenRouter generates two answers. One failed generation returns a partial result without a score. If both fail, FastAPI returns an error. With both answers and scoring enabled, the GPU judge returns probabilities. Optional swap averaging is local. SQLite stores derived inference telemetry.</desc>
         <defs>
-          <marker id="seqArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1d4ed8"/>
+          <marker id="seqArrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 Z" fill="#1d4ed8"/>
           </marker>
         </defs>
-        <g font-family="ui-sans-serif, system-ui, sans-serif">
-          <text x="110" y="28" text-anchor="middle" font-size="20" font-weight="650" fill="#1c2430">Browser</text>
-          <text x="430" y="28" text-anchor="middle" font-size="20" font-weight="650" fill="#1c2430">Gateway</text>
-          <text x="820" y="28" text-anchor="middle" font-size="20" font-weight="650" fill="#1c2430">OpenRouter</text>
-          <text x="1200" y="28" text-anchor="middle" font-size="20" font-weight="650" fill="#1c2430">Local judge</text>
-          <text x="1560" y="28" text-anchor="middle" font-size="20" font-weight="650" fill="#1c2430">Telemetry</text>
-          <line x1="110" y1="44" x2="110" y2="888" stroke="#cbd5e1" stroke-width="1.6"/>
-          <line x1="430" y1="44" x2="430" y2="888" stroke="#cbd5e1" stroke-width="1.6"/>
-          <line x1="820" y1="44" x2="820" y2="888" stroke="#cbd5e1" stroke-width="1.6"/>
-          <line x1="1200" y1="44" x2="1200" y2="888" stroke="#cbd5e1" stroke-width="1.6"/>
-          <line x1="1560" y1="44" x2="1560" y2="888" stroke="#cbd5e1" stroke-width="1.6"/>
-
-          <text x="270" y="78" text-anchor="middle" font-size="16" fill="#334155">POST /api/live-compare</text>
-          <text x="270" y="98" text-anchor="middle" font-size="14" fill="#64748b">prompt and two model ids</text>
-          <line x1="110" y1="114" x2="430" y2="114" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#seqArrow)"/>
-
-          <rect x="470" y="140" width="300" height="112" rx="8" fill="#e8f0fe"/>
-          <text x="620" y="168" text-anchor="middle" font-size="16" font-weight="650" fill="#1c2430">Stop here if needed</text>
-          <text x="620" y="192" text-anchor="middle" font-size="15" fill="#334155">empty or too long</text>
-          <text x="620" y="214" text-anchor="middle" font-size="15" fill="#334155">looks like a key</text>
-          <text x="620" y="236" text-anchor="middle" font-size="15" fill="#334155">unknown or duplicate model</text>
-
-          <text x="625" y="276" text-anchor="middle" font-size="13" fill="#64748b">POST /api/v1/chat/completions</text>
-          <text x="625" y="294" text-anchor="middle" font-size="15" fill="#334155">ask model A to answer</text>
-          <line x1="430" y1="306" x2="820" y2="306" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#seqArrow)"/>
-          <text x="625" y="332" text-anchor="middle" font-size="13" fill="#64748b">200 chat completion</text>
-          <text x="625" y="350" text-anchor="middle" font-size="15" fill="#334155">reply A, or a provider error</text>
-          <line x1="820" y1="362" x2="430" y2="362" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#seqArrow)"/>
-
-          <text x="625" y="388" text-anchor="middle" font-size="13" fill="#64748b">POST /api/v1/chat/completions</text>
-          <text x="625" y="406" text-anchor="middle" font-size="15" fill="#334155">ask model B to answer</text>
-          <line x1="430" y1="418" x2="820" y2="418" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#seqArrow)"/>
-          <text x="625" y="444" text-anchor="middle" font-size="13" fill="#64748b">200 chat completion</text>
-          <text x="625" y="462" text-anchor="middle" font-size="15" fill="#334155">reply B, or a provider error</text>
-          <line x1="820" y1="474" x2="430" y2="474" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#seqArrow)"/>
-
-          <rect x="36" y="500" width="520" height="118" rx="8" fill="none" stroke="#94a3b8" stroke-dasharray="5 4"/>
-          <text x="296" y="528" text-anchor="middle" font-size="14" font-weight="650" fill="#64748b">IF BOTH REPLIES FAIL</text>
-          <text x="270" y="546" text-anchor="middle" font-size="13" fill="#64748b">502 generation_failed</text>
-          <text x="270" y="564" text-anchor="middle" font-size="15" fill="#334155">Return an error.</text>
-          <text x="270" y="582" text-anchor="middle" font-size="15" fill="#334155">Do not call the judge.</text>
-          <line x1="430" y1="596" x2="110" y2="596" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#seqArrow)"/>
-
-          <text x="815" y="640" text-anchor="middle" font-size="13" fill="#64748b">engine.predict</text>
-          <text x="815" y="658" text-anchor="middle" font-size="15" fill="#334155">score the prompt with reply A and reply B</text>
-          <line x1="430" y1="674" x2="1200" y2="674" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#seqArrow)"/>
-          <rect x="1260" y="640" width="250" height="128" rx="8" fill="#ecfdf5"/>
-          <text x="1385" y="666" text-anchor="middle" font-size="16" font-weight="650" fill="#1c2430">On the GPU</text>
-          <text x="1385" y="690" text-anchor="middle" font-size="14" fill="#334155">use the trained prompt</text>
-          <text x="1385" y="710" text-anchor="middle" font-size="14" fill="#334155">cut A and B the same way</text>
-          <text x="1385" y="730" text-anchor="middle" font-size="14" fill="#334155">apply saved temperature</text>
-          <text x="1385" y="750" text-anchor="middle" font-size="14" fill="#334155">second pass if averaging</text>
-          <text x="815" y="700" text-anchor="middle" font-size="13" fill="#64748b">predict result</text>
-          <text x="815" y="718" text-anchor="middle" font-size="15" fill="#334155">P(A), P(B), P(tie)</text>
-          <line x1="1200" y1="732" x2="430" y2="732" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#seqArrow)"/>
-
-          <text x="995" y="776" text-anchor="middle" font-size="13" fill="#64748b">record_event</text>
-          <text x="995" y="794" text-anchor="middle" font-size="15" fill="#334155">lengths, latency, probabilities. Never the prompt or the replies.</text>
-          <line x1="430" y1="808" x2="1560" y2="808" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#seqArrow)"/>
-
-          <text x="270" y="828" text-anchor="middle" font-size="13" fill="#64748b">200 JSONResponse · /api/live-compare</text>
-          <text x="270" y="846" text-anchor="middle" font-size="15" fill="#334155">both answers and the three probabilities</text>
-          <text x="270" y="864" text-anchor="middle" font-size="14" fill="#64748b">text is not written to disk</text>
-          <line x1="430" y1="876" x2="110" y2="876" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#seqArrow)"/>
+        <g stroke="#c5cbd0" stroke-width="1.5">
+          <path d="M80 35 V395 M300 35 V395 M520 35 V395 M750 35 V395 M965 35 V395"/>
+        </g>
+        <g text-anchor="middle" font-size="18" font-weight="650" fill="#141414">
+          <text x="80" y="22">Browser</text><text x="300" y="22">FastAPI</text>
+          <text x="520" y="22">OpenRouter</text><text x="750" y="22">Local GPU judge</text><text x="965" y="22">Telemetry</text>
+        </g>
+        <g stroke="#1d4ed8" stroke-width="2" marker-end="url(#seqArrow)">
+          <path d="M80 70 H300"/><path d="M300 105 H520"/><path d="M520 134 H300"/>
+          <path d="M300 254 H750"/><path d="M750 290 H300"/><path d="M300 326 H965"/><path d="M300 382 H80"/>
+        </g>
+        <g text-anchor="middle" font-size="16" fill="#334155">
+          <text x="190" y="62">Prompt + two model IDs</text>
+          <text x="410" y="97">Validate, then request A &amp; B</text>
+          <text x="410" y="126">Replies or provider failures</text>
+          <text x="525" y="246">Both replies arrived + scoring enabled → score the pair</text>
+          <text x="525" y="282">P(A), P(B), P(tie)</text>
+          <text x="625" y="318">Record derived inference telemetry</text>
+          <text x="190" y="370">Replies + optional score</text>
+        </g>
+        <rect x="92" y="149" width="530" height="72" rx="8" fill="#efe8dc" stroke="#9d8e75" stroke-dasharray="5 4"/>
+        <g font-size="16" fill="#141414">
+          <text x="110" y="174" font-weight="650">If either generation fails, skip the judge</text>
+          <text x="110" y="199">One fails → return the available reply. Both fail → return an error.</text>
+        </g>
+        <rect x="774" y="202" width="246" height="94" rx="8" fill="#e4efe6" stroke="#647b68"/>
+        <g font-size="15" fill="#1f3d2b">
+          <text x="787" y="226" font-weight="650">Optional swap averaging</text>
+          <text x="787" y="248">Score both orders locally,</text>
+          <text x="787" y="268">align and average probabilities.</text>
+          <text x="787" y="286">Zero extra OpenRouter calls.</text>
         </g>
       </svg>
     </div>
   </section>
 
-  <section class="slide">
-    <p class="kicker">Behind the scenes: Model, experiments, monitoring</p>
-    <h2>LoRA on a frozen decoder, plus a 3-way head.</h2>
-    <p class="lead">Training saves one bundle in the registry. The server loads that bundle into GPU memory at startup, and every later score uses it.</p>
-    <div class="cols">
-      <div>
-        <p class="kicker" style="margin-bottom:0.6rem">Fine-tuning</p>
-        <ul class="clean">
-          <li><strong>Base.</strong> Frozen Qwen3 or Skywork decoder. Only the LoRA adapters train.</li>
-          <li><strong>Head.</strong> A new 3-way head for A, B, and tie. It starts as a uniform guess, log loss about 1.099.</li>
-          <li><strong>Position.</strong> Training flips A and B at random. Serving can average both orders.</li>
-          <li><strong>Score.</strong> Every split uses the same metrics. Checkpoints are picked by validation log loss. Lower is better.</li>
-          <li><strong>Metrics.</strong> Accuracy, macro F1, per-class F1, Brier score, and calibration error.</li>
-          <li><strong>Test.</strong> Temperature and the checkpoint come from validation only. Test log loss is the number we report, including the averaged A/B score.</li>
-        </ul>
-      </div>
-      <div>
-        <p class="kicker" style="margin-bottom:0.6rem">How we ensure quality</p>
-        <ul class="clean">
-          <li><strong>Each run.</strong> Config, git commit, dataset fingerprint, and metrics. Weights stay in the run folder.</li>
-          <li><strong>Live model.</strong> Version 7cf4c979aa74, aliases @champion and @demo. The adapter is not merged.</li>
-          <li><strong>Drift.</strong> Live probabilities and lengths versus the offline reference. Too few samples is not an alert.</li>
-          <li><strong>Retrain check.</strong> Confirms config, hashes, a free GPU, and enough votes. It does not start a job.</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="slide frame result">
-    <p class="kicker">Evaluation</p>
-    <h2>Held-out Arena results</h2>
-    <p class="lead">On 5,834 held-out pairs, the newer judge reaches a log loss of 0.9108, below the earlier model’s 1.0965, and it predicts ties instead of never calling one.</p>
+  <section class="slide compact" id="evaluation-detail" data-label="Full evaluation" data-appendix>
+    <header class="slide-header">
+      <p class="kicker">Appendix · Evaluation</p>
+      <h2>Full held-out evaluation</h2>
+    </header>
     <div class="fit">
-      <img src="diagrams/image.webp" alt="Held-out Arena preference evaluation on 5,834 matched examples">
+      <img src="diagrams/image.webp" alt="Original held-out Arena evaluation. On 5,834 matched pairs with A/B-swap inference, log loss falls from 1.0966 to 0.9108. The figure includes reliability by confidence bin and both confusion matrices.">
     </div>
+    <p class="note source-links">
+      <a href="#results">Back to held-out results ←</a>
+      <a href="diagrams/image.webp" target="_blank" rel="noopener">Open figure at full size</a>
+    </p>
   </section>
 
-  <section class="slide challenges">
-    <p class="kicker">Implementation</p>
-    <h2>Two challenges we faced, and how we handled them.</h2>
-    <div class="grid3" style="grid-template-columns: 1fr 1fr">
+  <section class="slide compact" id="training-detail" data-label="Training and registry" data-appendix>
+    <header class="slide-header">
+      <p class="kicker">Appendix · Reproducibility</p>
+      <h2>Training evidence and model lineage</h2>
+    </header>
+    <div class="cols spread">
       <article class="card">
-        <span class="num">01</span>
-        <h3>One GPU cannot train and answer at the same time</h3>
-        <p>The live judge and a training run both need the same graphics card. If they start together, one of them runs out of memory and the demo dies.</p>
-        <p style="margin-top:0.8rem">We take a lock file before either job uses the GPU. Training waits, or the server tells the user the judge is busy. People can still collect votes while the card is taken. The lock is released when the job finishes. If a job crashes, the next one sees that the holder is gone and clears the lock.</p>
+        <h3>Controlled experiments</h3>
+        <ul class="details">
+          <li>B2 and B4 used the same 4,800 training rows and 1,024 validation pairs. B2 also changed rank and alpha together relative to the r16 anchor.</li>
+          <li>B4 used rank 64, α 16, learning rate 1.5 × 10⁻⁴ and a zero-initialized classification head.</li>
+          <li>The team’s Phase 4 summary reports 2,866 optimizer steps and selection of step 2,800. Matched validation log loss was 0.8894 and full validation was 0.9096.</li>
+        </ul>
       </article>
-      <article class="card">
-        <span class="num">02</span>
-        <h3>The left answer can win just because it is on the left</h3>
-        <p>People often prefer whichever reply is shown first. If we always put reply A on the left, the model learns that position instead of the writing.</p>
-        <p style="margin-top:0.8rem">During training we flip A and B at random and flip the label with them. When we score a pair for real, we run it both ways and average the two results. A reply has to win in both orders.</p>
-      </article>
-    </div>
-  </section>
-
-  <section class="slide soft">
-    <p class="kicker">Future work</p>
-    <h2>Future Work Directions</h2>
-    <div class="grid3">
-      <article class="card">
-        <span class="num">01</span>
-        <h3>Continuous learning from new votes</h3>
-        <p>Consented votes already export to the PreferenceRecord contract, with test rows removed and prompts kept in one split. The next training job mixes that export with Arena data, refits temperature on validation, and moves @champion only if test log loss and tie recall both improve. This is the preference-model loop from RLHF, stopped before an automatic alias swap.</p>
-        <a class="paper" href="https://arxiv.org/abs/1706.03741">Christiano et al., Deep RL from Human Preferences (2017)</a>
-        <a class="paper" href="https://arxiv.org/abs/2203.02155">Ouyang et al., Training Language Models to Follow Instructions (2022)</a>
-        <a class="paper" href="https://arxiv.org/abs/2305.18290">Rafailov et al., Direct Preference Optimization (2023)</a>
-      </article>
-      <article class="card">
-        <span class="num">02</span>
-        <h3>Distill the 8B judge</h3>
-        <p>The current judge writes soft A/B/tie targets. A Qwen3-0.6B or 1.7B student trains on KL(teacher ‖ student) plus a share of hard-label cross-entropy, using the same formatter and log-loss code. Ship the student only if the held-out gap is inside a fixed bound and CPU latency is measured. ONNX is for the student.</p>
-        <a class="paper" href="https://arxiv.org/abs/1503.02531">Hinton, Vinyals, Dean, Distilling the Knowledge in a Neural Network (2015)</a>
-        <a class="paper" href="https://arxiv.org/abs/2403.04132">Chiang et al., Chatbot Arena (2024), the source of the pairwise votes</a>
-      </article>
-      <article class="card">
-        <span class="num">03</span>
-        <h3>Slice gates under distribution shift</h3>
-        <p>Pooled test log loss hides failures on new languages and new model families. Promotion should require those slices. Online, keep sample-gated PSI, Jensen–Shannon, KS, and total variation, then recompute log loss and ECE once enough fresh votes exist. Drift queues a person. It does not move @champion.</p>
-        <a class="paper" href="https://arxiv.org/abs/2004.05785">Lu et al., Learning under Concept Drift: A Review (2020)</a>
-        <a class="paper" href="https://arxiv.org/abs/1904.07911">Ovadia et al., Can You Trust Your Model’s Uncertainty? (2019)</a>
+      <article class="card sage">
+        <h3>Registry and rollback</h3>
+        <ul class="details">
+          <li>MLflow tracks run metrics, configuration, code revision, dataset fingerprint and bundle versions.</li>
+          <li>The Nov. 29 deck identified bundle <code>7cf4c979aa74</code> as serving under <code>@champion</code> and <code>@demo</code>. Confirm the active aliases and numeric version in MLflow before presenting.</li>
+          <li>Rollback selects a previously registered bundle under operator control. Drift can prompt review. A readiness check does not launch retraining.</li>
+        </ul>
       </article>
     </div>
+    <p class="note source-links">
+      <a href="https://github.com/UofT-CSC2701-2026/llm-preference-mlops/blob/6cc433fa06114652cd4958754df4894dd60235cb/docs/model-improvement-exploration.md">Experiment report</a>
+      <a href="https://github.com/UofT-CSC2701-2026/llm-preference-mlops/blob/cd7ec8ee27b2b4b32ae403ff5352307fab251919/docs/phase3-remote-repair-handoff.md">Serving handoff</a>
+      <a href="https://arxiv.org/abs/2403.04132">Chatbot Arena paper</a>
+    </p>
   </section>
 
-</div>
-<footer class="bar">
-  <span id="label">01 — Problem</span>
-  <div class="dots" id="dots"></div>
-  <span id="count">1 / 7</span>
+  <section class="slide compact fallback" id="offline-demo" data-label="Offline comparison" data-appendix>
+    <header class="slide-header">
+      <p class="kicker">Offline demo</p>
+      <h2>Which answer would you pick?</h2>
+      <p class="lead">Explain why Python’s GIL does not prevent all race conditions. Include a short code example.</p>
+    </header>
+    <div class="cols spread">
+      <article class="card">
+        <h3>Answer A</h3>
+        <p>The GIL limits concurrent execution of Python code in standard CPython builds, but it is not a lock around your whole operation. If two threads call <code>increment()</code>, they can both read the same old value and then write the same incremented value.</p>
+        <pre><code>def increment():
+    old = counter["n"]
+    time.sleep(0)
+    counter["n"] = old + 1</code></pre>
+      </article>
+      <article class="card sage">
+        <h3>Answer B</h3>
+        <p>A data race can span several steps. Even with the GIL, two threads can both see a missing key and both fill it. Use a shared lock around the check and the update when the whole operation needs to happen together.</p>
+        <pre><code>def get_or_fill(key):
+    with lock:
+        if key not in cache:
+            cache[key] = load(key)
+        return cache[key]</code></pre>
+      </article>
+    </div>
+    <div class="vote-actions" aria-label="Audience preference">
+      <button class="button" type="button" data-vote="A" aria-pressed="false">Prefer A</button>
+      <button class="button" type="button" data-vote="B" aria-pressed="false">Prefer B</button>
+      <button class="button" type="button" data-vote="Tie" aria-pressed="false">Tie</button>
+      <p class="note" id="offline-vote-status" role="status">Ask for a show of hands.</p>
+    </div>
+    <p class="note">Hand-written examples for discussion. This slide shows the audience’s choice and has no judge output or data collection. <a class="appendix-link" href="#demo">Return to demo ←</a></p>
+  </section>
+</main>
+
+<footer class="bar" aria-label="Slide navigation">
+  <span id="label">01 — Welcome</span>
+  <div class="dots" id="dots" role="group" aria-label="Slide progress"></div>
+  <div class="footer-end">
+    <a id="section-link" href="#request-path">Appendix</a>
+    <span id="count">1 / 10</span>
+  </div>
 </footer>
 <script>
-  const labels = [
-    "01 — Welcome",
-    "02 — Problem",
-    "03 — Our Solutions",
-    "04 — Live Demo",
-    "05 — Overall architecture",
-    "06 — Live-compare inference sequence",
-    "07 — Training and monitoring",
-    "08 — Held-out Arena results",
-    "09 — Two implementation problems",
-    "10 — Future Work Directions"
-  ];
   const slides = [...document.querySelectorAll(".slide")];
+  const mainCount = slides.filter(slide => !slide.hasAttribute("data-appendix")).length;
   const dots = document.getElementById("dots");
-  let i = 0;
-  slides.forEach((_, n) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.addEventListener("click", () => show(n));
-    dots.appendChild(b);
+  const label = document.getElementById("label");
+  const count = document.getElementById("count");
+  const sectionLink = document.getElementById("section-link");
+  let current = 0;
+  let lastMain = 0;
+
+  const slideButtons = slides.map((slide, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.title = slide.dataset.label;
+    button.setAttribute("aria-label", slide.dataset.label);
+    button.addEventListener("click", () => goTo(index));
+    dots.appendChild(button);
+    slide.querySelector("h1, h2").tabIndex = -1;
+    return button;
   });
-  function show(n) {
-    i = Math.max(0, Math.min(slides.length - 1, n));
-    slides.forEach((s, k) => s.classList.toggle("active", k === i));
-    [...dots.children].forEach((d, k) => d.classList.toggle("on", k === i));
-    document.getElementById("label").textContent = labels[i];
-    document.getElementById("count").textContent = (i + 1) + " / " + slides.length;
+
+  function show(index, focusHeading = false) {
+    current = index;
+    const slide = slides[current];
+    const appendix = current >= mainCount;
+    if (!appendix) lastMain = current;
+    const position = appendix ? current - mainCount + 1 : current + 1;
+    const total = appendix ? slides.length - mainCount : mainCount;
+    slides.forEach((item, i) => {
+      const active = i === current;
+      item.classList.toggle("active", active);
+      const button = slideButtons[i];
+      button.hidden = (i >= mainCount) !== appendix;
+      button.classList.toggle("on", active);
+      if (active) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    });
+    label.textContent = appendix ? "Appendix · " + slide.dataset.label
+      : String(position).padStart(2, "0") + " — " + slide.dataset.label;
+    count.textContent = position + " / " + total;
+    sectionLink.textContent = appendix ? "Main deck" : "Appendix";
+    sectionLink.href = "#" + slides[appendix ? lastMain : mainCount].id;
+    slide.scrollTop = 0;
+    if (focusHeading) slide.querySelector("h1, h2").focus({preventScroll: true});
   }
-  document.addEventListener("keydown", (e) => {
-    if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(i + 1); }
-    if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); show(i - 1); }
+
+  function goTo(index) {
+    if (index === current) return;
+    history.replaceState(null, "", "#" + slides[index].id);
+    show(index, true);
+  }
+
+  function showHash(focusHeading = false) {
+    const index = slides.findIndex(slide => "#" + slide.id === location.hash);
+    show(Math.max(index, 0), focusHeading);
+  }
+
+  window.addEventListener("hashchange", () => showHash(true));
+  document.addEventListener("keydown", event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === " " && event.target.closest("button, a, input, textarea, select")) return;
+    const last = current < mainCount ? mainCount - 1 : slides.length - 1;
+    const positions = {
+      ArrowRight: current + 1, ArrowDown: current + 1, PageDown: current + 1, " ": current + 1,
+      ArrowLeft: current - 1, ArrowUp: current - 1, PageUp: current - 1,
+      Home: 0, End: mainCount - 1
+    };
+    if (!Object.hasOwn(positions, event.key)) return;
+    event.preventDefault();
+    goTo(Math.max(0, Math.min(last, positions[event.key])));
   });
-  show(0);
+  showHash();
+
+  // Temporary, credential-free launch addresses can be supplied without republishing the deck.
+  const demoLinks = new URLSearchParams(location.search);
+  for (const name of ["app", "mlflow"]) {
+    const address = demoLinks.get(name);
+    if (!address) continue;
+    let url;
+    try { url = new URL(address); }
+    catch { continue; }
+    const local = ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname);
+    const allowed = url.protocol === "https:" || (local && url.protocol === "http:");
+    if (!allowed || url.username || url.password || url.search) continue;
+    const link = document.getElementById(name + "-launch");
+    link.href = url.href;
+    link.querySelector("[data-link-status]").textContent = local ? "Local workstation"
+      : name === "mlflow" ? "Temporary HTTPS · authenticated, read-only" : "Temporary HTTPS · authenticated";
+    link.hidden = false;
+    document.getElementById(name + "-unavailable").hidden = true;
+  }
+
+  const voteButtons = [...document.querySelectorAll("[data-vote]")];
+  const voteStatus = document.getElementById("offline-vote-status");
+  for (const button of voteButtons) {
+    button.addEventListener("click", () => {
+      for (const option of voteButtons) option.setAttribute("aria-pressed", option === button);
+      voteStatus.textContent = "Audience choice: " + button.dataset.vote + ".";
+    });
+  }
 </script>
 </body>
 </html>
