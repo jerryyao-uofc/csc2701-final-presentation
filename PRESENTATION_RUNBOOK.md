@@ -8,10 +8,10 @@
 | 0:15–1:00 | Motivation | Two answers can both be useful. People weigh brevity, explanation and other qualities differently. |
 | 1:00–1:45 | Product | Explain the A/B/tie distribution, blind human voting and the operator’s model lifecycle tools. |
 | 1:45–3:00 | Architecture | Trace the Arena split through training, evaluation, MLflow, local serving and monitoring. Point to the operator-reviewed path from future consented votes back to training. |
-| 3:00–4:00 | Training | Explain prompt-group splits, the frozen Qwen3-4B backbone, the trainable LoRA adapters and classification head, and selection and calibration on validation. |
-| 4:00–5:15 | Failure and recovery | Describe the near-uniform deployed v3, B2’s collapse diagnostic, B4’s changed recipe and the full-epoch run. B2 and B4 shared the same training subset and evaluation cohort. The evidence supports a configuration-related failure and several settings varied across experiments. |
-| 5:15–6:00 | Held-out results | Lead with 16.9% lower log loss on the same 5,834 pairs with swap averaging. In the tie row, point from zero hits to 667 of 1,762. |
-| 6:00–8:30 | Demo | Run the four steps below. |
+| 3:00–5:30 | Demo | Run the four steps below. |
+| 5:30–6:30 | Training | Explain prompt-group splits, the frozen Qwen3-4B backbone, the trainable LoRA adapters and classification head, and selection and calibration on validation. |
+| 6:30–7:45 | Failure and recovery | Describe the near-uniform deployed v3, B2’s collapse diagnostic, B4’s changed recipe and the full-epoch run. B2 and B4 shared the same training subset and evaluation cohort. The evidence supports a configuration-related failure and several settings varied across experiments. |
+| 7:45–8:30 | Held-out results | Lead with 16.9% lower log loss on the same 5,834 pairs with swap averaging. In the tie row, point from zero hits to 667 of 1,762. |
 | 8:30–9:15 | Limitations | Explain what the GPU process lock protects, how swap averaging works and why drift needs follow-up with fresh labels. |
 | 9:15–10:00 | Conclusion | Recap the verified gain and connect it to reproducible deployment, future human-reviewed retraining and monitoring. |
 
@@ -30,11 +30,11 @@ Arrows, Page Up/Down, Space and the footer dots navigate the main deck. End jump
 | Demo time | Action |
 | --- | --- |
 | 0:00–0:45 | Show the prepared responses and ask for a show of hands for A, B or tie. |
-| 0:45–1:15 | Reveal the local judge. Explain that the values estimate vote probabilities. One room poll illustrates the interface. Held-out evaluation is on the prior slide. |
+| 0:45–1:15 | Reveal the local judge. Explain that the values estimate vote probabilities. One room poll illustrates the interface. The held-out results come after the training section. |
 | 1:15–2:00 | On the separate blind pair, show consent, cast a test-marked vote and reveal identities. Explain that genuine consented votes can be exported separately for future human-reviewed training. |
-| 2:00–2:30 | Point to latency or sample-gated drift in monitoring, then to the active bundle, alias and previous version in MLflow. Return to the deck for limitations. |
+| 2:00–2:30 | Point to latency or sample-gated drift in monitoring, then to the active bundle, alias and previous version in MLflow. Return to the deck for training. |
 
-If generation stalls, use the prepared manual judge or a captured real result. If the workstation or tunnel is unavailable, open **Sample comparison**, ask for A/B/tie and click the room’s choice. It uses hand-written examples and displays only the selected audience vote. Use the original results figure and request diagram to explain the score, monitoring and lineage, and return to the main deck at 8:30.
+If generation stalls, use the prepared manual judge or a captured real result. If the workstation or tunnel is unavailable, open **Sample comparison**, ask for A/B/tie and click the room’s choice. It uses hand-written examples and displays only the selected audience vote. Use the request diagram to explain scoring and monitoring. Return to the main deck for training at 5:30.
 
 ## Evidence and wording
 

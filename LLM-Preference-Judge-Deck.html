@@ -384,6 +384,29 @@
     </div>
   </section>
 
+  <section class="slide compact" id="demo" data-label="Live demo">
+    <header class="slide-header">
+      <p class="kicker">Live demo</p>
+      <h2>Which explanation works better?</h2>
+      <p class="lead">Why doesn’t Python’s GIL prevent all race conditions?</p>
+      <div class="demo-matchup">
+        <p>GPT-6.2 Sol vs. Claude Opus 5.5</p>
+        <div class="outcomes"><span>Prefer A</span><span>Prefer B</span><span>Tie</span></div>
+      </div>
+    </header>
+    <div class="demo-grid spread">
+      <a id="app-launch" href="#offline-demo" target="_blank" rel="noopener noreferrer" hidden>
+        <strong>Judge and voting</strong><span>A/B/tie probabilities and blind votes</span>
+      </a>
+      <div id="app-unavailable" class="unavailable"><strong>Judge and voting</strong><span>A/B/tie probabilities and blind votes</span></div>
+      <a id="mlflow-launch" class="registry" href="#offline-demo" target="_blank" rel="noopener noreferrer" hidden>
+        <strong>MLflow registry</strong><span>Versioned bundles and active model aliases</span>
+      </a>
+      <div id="mlflow-unavailable" class="unavailable registry"><strong>MLflow registry</strong><span>Versioned bundles and active model aliases</span></div>
+      <a class="offline" href="#offline-demo"><strong>Sample comparison</strong><span>Two answers and an audience vote</span></a>
+    </div>
+  </section>
+
   <section class="slide compact" id="training" data-label="Training">
     <header class="slide-header">
       <p class="kicker">Dataset and training</p>
@@ -467,29 +490,6 @@
       </figure>
     </div>
     <p class="note">Rows show human votes, columns show predictions. <a class="appendix-link" href="#evaluation-detail">Full evaluation figure and calibration →</a></p>
-  </section>
-
-  <section class="slide compact" id="demo" data-label="Live demo">
-    <header class="slide-header">
-      <p class="kicker">Live demo</p>
-      <h2>Which explanation works better?</h2>
-      <p class="lead">Why doesn’t Python’s GIL prevent all race conditions?</p>
-      <div class="demo-matchup">
-        <p>GPT-6.2 Sol vs. Claude Opus 5.5</p>
-        <div class="outcomes"><span>Prefer A</span><span>Prefer B</span><span>Tie</span></div>
-      </div>
-    </header>
-    <div class="demo-grid spread">
-      <a id="app-launch" href="#offline-demo" target="_blank" rel="noopener noreferrer" hidden>
-        <strong>Judge and voting</strong><span>A/B/tie probabilities and blind votes</span>
-      </a>
-      <div id="app-unavailable" class="unavailable"><strong>Judge and voting</strong><span>A/B/tie probabilities and blind votes</span></div>
-      <a id="mlflow-launch" class="registry" href="#offline-demo" target="_blank" rel="noopener noreferrer" hidden>
-        <strong>MLflow registry</strong><span>Versioned bundles and active model aliases</span>
-      </a>
-      <div id="mlflow-unavailable" class="unavailable registry"><strong>MLflow registry</strong><span>Versioned bundles and active model aliases</span></div>
-      <a class="offline" href="#offline-demo"><strong>Sample comparison</strong><span>Two answers and an audience vote</span></a>
-    </div>
   </section>
 
   <section class="slide compact" id="challenges" data-label="Challenges">
